@@ -45,44 +45,67 @@ ex. UPDATE /cats/:id
 
 앞서 말했듯이 코드 중복을 최소화하기 위해 기본적인 `@ApiResponse()`들을 자동으로 만들어줬다. 하지만 API별로 자동으로 만들어준 데코레이터가 필요 없을 수도 있고, 다른 응답 데코레이터가 추가적으로 필요할 수도 있다.
 
-기본 데코레이터의 수정을 허용하기 위해 빌더 패턴을 적용했다. 빌더 패턴을 적용함으로써 `build()`가 나오기 전까지 계속해서 데코레이터를 수정할 수 있다. 😎
+**기본 데코레이터의 수정을 허용하기 위해** 빌더 패턴을 적용했다. 빌더 패턴을 적용함으로써 **`build()`가 나오기 전까지 계속해서 데코레이터를 수정할 수 있다**. 😎
 
 ```ts
-  /**
-   * Add Api Response
-   * @param {ResponseCode} code - Http Response Code
-   * @param {string} description - Description of the Api Response
-   * @returns {SwaggerDecoratorBuilder}
-   */
+  // code에 해당하는 @ApiResponse() 추가
   add(code: ResponseCode, description: string): SwaggerDecoratorBuilder {
     this.response.set(code, this.makeResponse(code, description));
     return this;
   }
 
-  /**
-   * Remove Api Response
-   * @param {ResponseCode} code - Http Response Code
-   * @returns {SwaggerDecoratorBuilder}
-   */
+  // code에 해당하는 @ApiResponse() 제거
   remove(code: ResponseCode): SwaggerDecoratorBuilder {
     this.response.delete(code);
     return this;
   }
 
-  /**
-   * Return Custom Decorator
-   */
+  // 완성된 커스텀 데코레이터 반환
   build() {
-    const decorators: MethodDecorator[] = [this.operation];
-    if (this.param) {
-      decorators.push(this.param);
-    }
-    if (this.body) {
-      decorators.push(this.body);
-    }
-    this.response.forEach((apiResponse: MethodDecorator) => {
-      decorators.push(apiResponse);
-    });
+    // 중략
     return applyDecorators(...decorators);
   }
 ```
+
+<br>
+
+## 데코레이터 파일을 작성해보자
+
+이제 `SwaggerDecoratorBuilder`로 커스텀 데코레이터를 만들면 된다. 
+
+컨트롤러에서 `param`과 `body`를 넘겨주는 것이 유지보수에 좋을 것 같아 최소한의 파라미터를 허용하고 있다. (`target`은 `@ApiOperation()`을 작성하는 데 사용되는 문자열로 리소스 대상을 의미한다.)
+
+```ts
+// src/cats/cats.decorator.ts
+
+export const UpdateCatDecorator = (
+  target: string,
+  param: SwaggerParam,
+  body: SwaggerBody,
+) =>
+  new SwaggerDecoratorBuilder(target, 'PATCH')
+    .setParam(param)
+    .setBody(body)
+    .add(403, 'Forbidden - Unauthorized User') // 403 에러 메시지 오버라이드 가능
+    .build(); // 완성된 데코레이터 반환
+```
+
+```ts
+// src/cats/cats.controller.ts
+
+  @Patch(':id')
+  @UpdateCatDecorator(
+    'Cat',
+    { type: 'uuid', name: 'id', description: 'identifier of cat' },
+    { type: UpdateCatDto, description: 'update dto of cat' },
+  )
+  update(@Param('id') id: string, @Body() updateCatDto: UpdateCatDto) {}
+```
+
+### 결과물
+
+| `target`을 바탕으로 자동으로 `@ApiOperation()` 생성 | `setParam()`, `setBody()`, `add()` 적용 결과 |
+| --- | --- |
+| ![api operation](https://github.com/kimyu0218/swagger-decorator-builder/assets/70785620/37e58c4e-fccf-45b8-bb96-8f09af2fb50a) | ![patch result](https://github.com/kimyu0218/swagger-decorator-builder/assets/70785620/737109d8-d415-4312-9ba8-1df70ff091ad) |
+
+FE분들을 위한 API 문서를 작성하면서 내 코드의 가독성도 챙기는 커스텀 데코레이터 완성 😎
