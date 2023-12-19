@@ -48,23 +48,23 @@ ex. UPDATE /cats/:id
 **기본 데코레이터의 수정을 허용하기 위해** 빌더 패턴을 적용했다. 빌더 패턴을 적용함으로써 **`build()`가 나오기 전까지 계속해서 데코레이터를 수정할 수 있다**. 😎
 
 ```ts
-  // code에 해당하는 @ApiResponse() 추가
-  add(code: ResponseCode, description: string): SwaggerDecoratorBuilder {
-    this.response.set(code, this.makeResponse(code, description));
-    return this;
-  }
+// code에 해당하는 @ApiResponse() 추가
+add(code: ResponseCode, description: string): SwaggerDecoratorBuilder {
+  this.response.set(code, this.makeResponse(code, description));
+  return this;
+}
 
-  // code에 해당하는 @ApiResponse() 제거
-  remove(code: ResponseCode): SwaggerDecoratorBuilder {
-    this.response.delete(code);
-    return this;
-  }
+// code에 해당하는 @ApiResponse() 제거
+remove(code: ResponseCode): SwaggerDecoratorBuilder {
+  this.response.delete(code);
+  return this;
+}
 
-  // 완성된 커스텀 데코레이터 반환
-  build() {
-    // 중략
-    return applyDecorators(...decorators);
-  }
+// 완성된 커스텀 데코레이터 반환
+build() {
+  // 중략
+  return applyDecorators(...decorators);
+}
 ```
 
 <br>
@@ -108,4 +108,4 @@ export const UpdateCatDecorator = (
 | --- | --- |
 | ![api operation](https://github.com/kimyu0218/swagger-decorator-builder/assets/70785620/37e58c4e-fccf-45b8-bb96-8f09af2fb50a) | ![patch result](https://github.com/kimyu0218/swagger-decorator-builder/assets/70785620/737109d8-d415-4312-9ba8-1df70ff091ad) |
 
-FE분들을 위한 API 문서를 작성하면서 내 코드의 가독성도 챙기는 커스텀 데코레이터 완성 😎
+FE분들을 위한 API 문서를 작성하면서, 내 코드의 가독성도 챙기는 커스텀 데코레이터 완성 😎
