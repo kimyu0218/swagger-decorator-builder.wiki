@@ -48,15 +48,15 @@ ex. UPDATE /cats/:id
 **기본 데코레이터의 수정을 허용하기 위해** 빌더 패턴을 적용했다. 빌더 패턴을 적용함으로써 **`build()`가 나오기 전까지 계속해서 데코레이터를 수정할 수 있다**. 😎
 
 ```ts
-// code에 해당하는 @ApiResponse() 추가
-add(code: ResponseCode, description: string): SwaggerDecoratorBuilder {
-  this.response.set(code, this.makeResponse(code, description));
+// status에 해당하는 @ApiResponse() 추가
+add(response: SwaggerResponse): SwaggerDecoratorBuilder {
+  this.response.set(response.status, this.makeApiResponse(response));
   return this;
 }
 
-// code에 해당하는 @ApiResponse() 제거
-remove(code: ResponseCode): SwaggerDecoratorBuilder {
-  this.response.delete(code);
+// status에 해당하는 @ApiResponse() 제거
+remove(status: ResponseStatus): SwaggerDecoratorBuilder {
+  this.response.delete(status);
   return this;
 }
 
@@ -86,7 +86,7 @@ export const UpdateCatDecorator = (
   new SwaggerDecoratorBuilder(target, 'PATCH')
     .setParam(param)
     .setBody(body)
-    .add(403, 'Forbidden - Unauthorized User') // 403 에러 메시지 오버라이드 가능
+    .add({ status: 403, description: 'Forbidden - Unauthorized User' }) // 403 에러 메시지 오버라이드 가능
     .build(); // 완성된 데코레이터 반환
 ```
 
