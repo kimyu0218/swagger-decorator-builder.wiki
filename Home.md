@@ -2,7 +2,7 @@
 
 ### Installation ⬇️
 ```bash
-npm i swagger-decorator-builder
+npm i @kimyu0218/swagger-decorator-builder
 ```
 
 ### Introduction 👀
