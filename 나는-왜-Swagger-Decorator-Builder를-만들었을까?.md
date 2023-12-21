@@ -86,7 +86,7 @@ export const UpdateCatDecorator = (
   new SwaggerDecoratorBuilder(target, 'PATCH')
     .setParam(param)
     .setBody(body)
-    .add({ status: 403, description: 'Forbidden - Unauthorized User' }) // 403 에러 메시지 오버라이드 가능
+    .add({ status: 403, description: 'Forbidden - Unauthorized User' }) // 403 응답 오버라이드 가능
     .build(); // 완성된 데코레이터 반환
 ```
 
