@@ -128,6 +128,8 @@ export const UpdateCatDecorator = (
   update(@Param('id') id: string, @Body() updateCatDto: UpdateCatDto) {}
 ```
 
+<br>
+
 ### 결과물
 
 | `target`을 바탕으로 자동으로 `@ApiOperation()` 생성 | `setParam()`, `setBody()`, `add()` 적용 결과 |
