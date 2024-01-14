@@ -81,6 +81,8 @@ new SwaggerDecoratorBuilder(target, 'GET', returnType)
   .build();
 ```
 
+<br>
+
 ### Conclusion ✨
 
 The Swagger Decorator Builder facilitates the creation of **concise and readable API documentation**.
